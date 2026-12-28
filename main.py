@@ -764,44 +764,41 @@ with st.container(border=True):
         """,
         unsafe_allow_html=True,
     )
-    st.markdown(
-        f"""
-        <div class="result-card">
-            <div class="result-top">
-                <div class="result-label">Estimated Annual Health Insurance Cost</div>
-                <div class="live-dot">Live</div>
-            </div>
-            <div class="result-price-row">
-                <span class="result-price">${prediction_usd:,}</span>
-                <span class="result-unit">/ yr</span>
-                {delta_html}
-            </div>
-            <div class="result-grid">
-                <div class="result-mini">
-                    <div class="result-mini-label">Approx. Monthly</div>
-                    <div class="result-mini-val">${monthly_usd:,} / mo</div>
-                </div>
-                <div class="result-mini">
-                    <div class="result-mini-label">Model Used</div>
-                    <div class="result-mini-val">{model_info['friendly_name']}</div>
-                </div>
-                <div class="result-mini">
-                    <div class="result-mini-label">Medical Risk Score</div>
-                    <div class="result-mini-val">{risk_pct}% ({risk_tier})</div>
-                    <div class="risk-track">
-                        <div class="risk-fill" style="width: {risk_pct}%;"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="tier-label">Same Profile Across Plan Tiers</div>
-            <div class="tier-grid">{tier_cards_html}</div>
-            <div class="result-note">
-                Converted from the model's INR estimate (₹{prediction_inr:,}/yr) at ₹{inr_per_usd:g} = $1 USD. Educational ML estimate only, not an official insurer quote. No inputs are saved.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    result_html = (
+        f'<div class="result-card">'
+        f'<div class="result-top">'
+        f'<div class="result-label">Estimated Annual Health Insurance Cost</div>'
+        f'<div class="live-dot">Live</div>'
+        f'</div>'
+        f'<div class="result-price-row">'
+        f'<span class="result-price">${prediction_usd:,}</span>'
+        f'<span class="result-unit">/ yr</span>'
+        f'{delta_html}'
+        f'</div>'
+        f'<div class="result-grid">'
+        f'<div class="result-mini">'
+        f'<div class="result-mini-label">Approx. Monthly</div>'
+        f'<div class="result-mini-val">${monthly_usd:,} / mo</div>'
+        f'</div>'
+        f'<div class="result-mini">'
+        f'<div class="result-mini-label">Model Used</div>'
+        f'<div class="result-mini-val">{model_info["friendly_name"]}</div>'
+        f'</div>'
+        f'<div class="result-mini">'
+        f'<div class="result-mini-label">Medical Risk Score</div>'
+        f'<div class="result-mini-val">{risk_pct}% ({risk_tier})</div>'
+        f'<div class="risk-track"><div class="risk-fill" style="width: {risk_pct}%;"></div></div>'
+        f'</div>'
+        f'</div>'
+        f'<div class="tier-label">Same Profile Across Plan Tiers</div>'
+        f'<div class="tier-grid">{tier_cards_html}</div>'
+        f'<div class="result-note">'
+        f'Converted from the model\'s INR estimate (₹{prediction_inr:,}/yr) at ₹{inr_per_usd:g} = $1 USD. '
+        f'Educational ML estimate only, not an official insurer quote. No inputs are saved.'
+        f'</div>'
+        f'</div>'
     )
+    st.markdown(result_html, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
 # Footer
