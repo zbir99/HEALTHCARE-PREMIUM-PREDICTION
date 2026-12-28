@@ -403,7 +403,7 @@ st.markdown(
         <div class="hero-pill">
             <span>2 ML Models</span>
             <span>•</span>
-            <span>R² 0.990 / 0.997</span>
+            <span>Age-Smart Routing</span>
             <span>•</span>
             <span>Instant Estimate</span>
         </div>
