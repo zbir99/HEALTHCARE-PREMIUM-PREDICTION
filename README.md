@@ -69,9 +69,11 @@ We judged every model by two questions:
 
 *Baseline test RMSE for reference:* Linear Regression `2,272.80` | Ridge `2,272.81` | XGBoost (untuned) `1,250.23`.  
 *Winning tuned XGBoost settings for Age > 25:* `n_estimators=50`, `max_depth=5`, `learning_rate=0.1` (3-fold cross-validation).  
-*Live app check (`prediction_helper.predict()` on 200 young + 200 older local rows):*  
-- **Young (`Age <= 25`):** `R² = 0.990`, `MAE = 261`, `RMSE = 307`, `MAPE = 3.55%`, `2.00%` errors > 10%  
-- **Older (`Age > 25`):** `R² = 0.997`, `MAE = 274`, `RMSE = 332`, `MAPE = 1.43%`, `0.50%` errors > 10%
+*Full audit check (`prediction_helper.predict()` parity vs. direct batch model prediction: `0 INR` max difference across both segments):*  
+- **Young (`Age <= 25`, 30% test split, `n = 6,026`):** `R² = 0.9887`, `MAE = 251.6`, `RMSE = 292.8`, `MAPE = 3.48%`, `P50 = 3.05%`, `P95 = 8.46%`, `2.14%` errors > 10% (`129` rows)  
+- **Young (full cleaned dataset, `n = 20,086`):** `R² = 0.9884`, `MAE = 254.2`, `RMSE = 295.8`, `MAPE = 3.50%`, `1.98%` errors > 10% (`398` rows)  
+- **Older (`Age > 25`, 30% test split, `n = 8,947`):** `R² = 0.9971`, `MAE = 303.3`, `RMSE = 373.6`, `MAPE = 1.67%`, `P50 = 1.30%`, `P95 = 4.58%`, `0.32%` errors > 10% (`29` rows)  
+- **Older (full cleaned dataset, `n = 29,822`):** `R² = 0.9972`, `MAE = 301.4`, `RMSE = 370.0`, `MAPE = 1.66%`, `0.35%` errors > 10% (`104` rows)
 
 ---
 
@@ -83,8 +85,9 @@ Below is **every file** in this repository, plus the private local files that st
 
 | File | Simple Explanation (What is it & Why do we need it?) |
 |---|---|
-| `main.py` | **The web page.** Builds a simple Streamlit form with dropdowns and number boxes (age, income, smoking, medical history, etc.) and shows the predicted yearly insurance price when you click **Predict**. |
-| `prediction_helper.py` | **The brain behind the button.** Loads the saved models from `artifacts/`, turns a user's form answers into the exact 18 numbers the model expects, picks the right model (`Age <= 25` or `Age > 25`), scales the numbers, and returns the predicted price. |
+| `main.py` | **The web page.** Dark-gold roadmap-style Streamlit app with a quick guide, live auto-updating estimates in USD (with editable FX rate), change delta chip, `Medical History` risk bar, and side-by-side `Bronze / Silver / Gold` comparison. |
+| `prediction_helper.py` | **The brain behind the app.** Loads the saved models from `artifacts/`, turns user inputs into the exact 18 model features, routes `Age <= 25` or `Age > 25`, exposes `get_model_info(age)` from the loaded estimator, scales inputs, and returns the predicted price. |
+| `.streamlit/config.toml` | **The visual theme file.** Tells Streamlit to use the matching dark charcoal and golden-yellow color palette by default. |
 
 ### Project Setup & Docs
 
@@ -92,7 +95,7 @@ Below is **every file** in this repository, plus the private local files that st
 |---|---|
 | `README.md` | **The front door of the project.** Explains what this project does, what we discovered, and how every file fits together so anyone can read it in 2 minutes. |
 | `.gitignore` | **The bouncer at the door.** A checklist telling Git *"do NOT upload these files to GitHub."* It keeps all private `.xlsx`/`.csv` datasets and temporary backup folders off the internet. |
-| `requirements.txt` | **The app shopping list.** Exact pinned Python library versions needed to run the Streamlit web app (`main.py`). |
+| `requirements.txt` | **The app shopping list.** Compatible Python library versions (`>=`) needed to run the Streamlit web app across Python 3.10+. |
 | `requirements-dev.txt` | **The notebook shopping list.** Adds extra tools (`matplotlib`, `seaborn`, `statsmodels`, `openpyxl`, `jupyter`) needed only if you want to re-run the training notebooks. |
 | `LICENSE` | **The usage rules.** Standard Apache 2.0 license text describing how the repository can be reused (see Attribution below). |
 | `data/README.md` | **The blank form.** Describes what columns the hidden Excel files have (like `Age`, `Smoking_Status`, `Income_Lakhs`) without showing any real customer rows. |
