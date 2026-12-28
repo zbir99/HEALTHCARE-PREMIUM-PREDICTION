@@ -198,7 +198,7 @@ graph TD
 
 ### Option A: Run the Streamlit Web App (No Excel Data Needed!)
 
-Use **Python 3.10 or 3.11** to match the pinned package versions in `requirements.txt`.
+Works with Python 3.10+ (including 3.11, 3.12, and Streamlit Cloud).
 
 ```bash
 # 1. Create and activate a virtual environment
