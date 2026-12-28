@@ -1,8 +1,8 @@
-# Data Folder (Private — Not Included on GitHub)
+# Data Folder (Private, Not Included on GitHub)
 
 To protect data privacy, **no real datasets (`.xlsx`, `.csv`, etc.) are uploaded to this repository**.
 
-This file only describes the *shape* of the data (column names and meaning)—like showing the blank form without showing anyone's filled-in answers.
+This file only describes the *shape* of the data (column names and meaning), like showing the blank form without showing anyone's filled-in answers.
 
 ---
 

@@ -1,0 +1,7 @@
+# Notebook & EDA dependencies (install alongside requirements.txt if re-running notebooks)
+-r requirements.txt
+matplotlib
+seaborn
+statsmodels
+openpyxl
+jupyter
