@@ -4,6 +4,9 @@
 import streamlit as st
 from prediction_helper import predict, calculate_normalized_risk
 
+# Approximate FX rate used ONLY for display conversion (model stays in original INR/lakhs scale)
+INR_PER_USD = 84.0
+
 # ------------------------------------------------------------------
 # Page Config
 # ------------------------------------------------------------------
@@ -451,7 +454,7 @@ with st.expander("Need help with the fields? Open quick explanations"):
     st.markdown(
         """
         - **Age:** Automatically picks the best model. Age **25 or younger** routes to **Linear Regression** (using Genetic Risk). Age **over 25** routes to **Tuned XGBoost**.
-        - **Income in Lakhs:** Yearly income in lakhs (1 lakh = 100,000 units in the original training dataset scale).
+        - **Annual Income (USD):** Your yearly income in US dollars. The app automatically converts it to the model's original scale (INR lakhs) before predicting, then converts the estimate back to USD (~₹84 = $1 USD).
         - **Genetical Risk (0 to 5):** Family or inherited health risk score. `0` means very low risk; `5` means high risk. This matters most for **age 25 and under**.
         - **Insurance Plan:** Coverage tier. `Bronze` is basic, `Silver` is balanced, and `Gold` gives the widest coverage (highest cost).
         - **Medical History:** Past health conditions. The app converts this into a simple **0% to 100% risk score** behind the scenes.
@@ -538,13 +541,13 @@ with st.container(border=True):
     )
     c3, c4 = st.columns(2)
     with c3:
-        income_lakhs = st.number_input(
-            "Income in Lakhs",
+        income_usd = st.number_input(
+            "Annual Income (USD $)",
             min_value=0,
-            max_value=200,
-            step=1,
-            value=10,
-            help="Annual income in lakhs (matching the model training scale).",
+            max_value=230000,
+            step=1000,
+            value=12000,
+            help="Converted internally to INR lakhs (approx. ₹84 = $1 USD) to match the trained model.",
         )
         employment_status = st.selectbox(
             "Employment Status",
@@ -641,6 +644,9 @@ with st.container(border=True):
     predict_clicked = st.button("Predict Annual Premium")
 
     if predict_clicked:
+        # Convert USD input -> INR lakhs so the trained models receive their exact expected scale
+        income_lakhs = (income_usd * INR_PER_USD) / 100_000
+
         input_dict = {
             "Age": age,
             "Number of Dependants": number_of_dependants,
@@ -655,8 +661,9 @@ with st.container(border=True):
             "Region": region,
             "Medical History": medical_history,
         }
-        prediction = predict(input_dict)
-        monthly_estimate = round(prediction / 12)
+        prediction_inr = predict(input_dict)
+        prediction_usd = round(prediction_inr / INR_PER_USD)
+        monthly_usd = round(prediction_usd / 12)
         risk_pct = round(calculate_normalized_risk(medical_history) * 100)
         risk_tier = "Low" if risk_pct == 0 else ("Moderate" if risk_pct <= 45 else "High")
         short_model = "Linear Regression" if is_young else "Tuned XGBoost"
@@ -665,11 +672,11 @@ with st.container(border=True):
             f"""
             <div class="result-card">
                 <div class="result-label">Estimated Annual Health Insurance Cost</div>
-                <div class="result-price">{prediction:,}</div>
+                <div class="result-price">${prediction_usd:,} <span style="font-size:1.1rem;font-weight:600;color:#9E9EA8;">/ yr</span></div>
                 <div class="result-grid">
                     <div class="result-mini">
                         <div class="result-mini-label">Approx. Monthly</div>
-                        <div class="result-mini-val">{monthly_estimate:,} / mo</div>
+                        <div class="result-mini-val">${monthly_usd:,} / mo</div>
                     </div>
                     <div class="result-mini">
                         <div class="result-mini-label">Model Used</div>
@@ -684,7 +691,7 @@ with st.container(border=True):
                     </div>
                 </div>
                 <div class="result-note">
-                    Educational ML estimate based on historical patterns (not an official insurer quote). No inputs are saved.
+                    Converted from the model's original INR estimate (₹{prediction_inr:,}/yr) using an approximate rate of ₹84 = $1 USD. Educational ML estimate only, not an official insurer quote. No inputs are saved.
                 </div>
             </div>
             """,
