@@ -1,0 +1,17 @@
+# Core data handling
+pandas
+numpy
+openpyxl
+
+# Visualization
+matplotlib
+seaborn
+
+# Machine learning & statistics
+scikit-learn
+xgboost
+statsmodels
+joblib
+
+# Running notebooks
+jupyter
