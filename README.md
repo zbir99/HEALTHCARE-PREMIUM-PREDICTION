@@ -1,8 +1,15 @@
 # Health Insurance Premium Prediction
 
-**One-sentence summary:** This project teaches a computer to guess how much a person's yearly health insurance should cost accurately and fairly by learning from age, lifestyle, income, and health history, and wraps the trained models inside a simple Streamlit web app.
+[![Live Streamlit App](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://healthcare-premium-prediction-t5vyje9seytrbaul74oybr.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-Regressor-189AB4)](https://xgboost.readthedocs.io/)
 
-> **Privacy Note:** The raw Excel datasets are **intentionally hidden and NOT pushed to GitHub**. You can still run the Streamlit web app right away using the saved models in `artifacts/`, and see the blank schema in [`data/README.md`](data/README.md).
+**Try it live:** [Open the Health Insurance Cost Predictor](https://healthcare-premium-prediction-t5vyje9seytrbaul74oybr.streamlit.app/)
+
+**One-sentence summary:** This project teaches a computer to guess how much a person's yearly health insurance should cost accurately and fairly by learning from age, lifestyle, income, and health history, and serves the trained models as a live Streamlit web app.
+
+> **Privacy Note:** The raw Excel datasets are **intentionally hidden and NOT pushed to GitHub**. You can still test the [live web app](https://healthcare-premium-prediction-t5vyje9seytrbaul74oybr.streamlit.app/) right away or see the blank schema in [`data/README.md`](data/README.md).
 
 ---
 
@@ -61,7 +68,10 @@ We judged every model by two questions:
 > Once `Genetical_Risk` was added, young adults' prices followed a clean, straight-line pattern. A simpler model (**Linear Regression**) captured that pattern slightly better than a complex tree model, and it is easier to explain to a business team.
 
 *Baseline test RMSE for reference:* Linear Regression `2,272.80` | Ridge `2,272.81` | XGBoost (untuned) `1,250.23`.  
-*Winning tuned XGBoost settings for Age > 25:* `n_estimators=50`, `max_depth=5`, `learning_rate=0.1` (3-fold cross-validation).
+*Winning tuned XGBoost settings for Age > 25:* `n_estimators=50`, `max_depth=5`, `learning_rate=0.1` (3-fold cross-validation).  
+*Live app check (`prediction_helper.predict()` on 200 young + 200 older local rows):*  
+- **Young (`Age <= 25`):** `R² = 0.990`, `MAE = 261`, `RMSE = 307`, `MAPE = 3.55%`, `2.00%` errors > 10%  
+- **Older (`Age > 25`):** `R² = 0.997`, `MAE = 274`, `RMSE = 332`, `MAPE = 1.43%`, `0.50%` errors > 10%
 
 ---
 
@@ -169,12 +179,12 @@ graph TD
         P6 --> P7["Step 7: Tuning and Selection"]
         P7 --> P8["Step 8: Save Artifacts"]
         P8 --> P9["Step 9: Streamlit Web App"]
+        P9 --> P10["Step 10: Cloud Deployment"]
     end
-    subgraph NEXT["Next for Production"]
-        P10["Step 10: Leak-Free Pipeline"] --> P11["Step 11: Tests and CI"]
-        P11 --> P12["Step 12: Deploy and Monitor"]
+    subgraph NEXT["Next Improvements"]
+        P11["Step 11: Leak-Free Pipeline"] --> P12["Step 12: Tests, CI and Monitoring"]
     end
-    P9 --> P10
+    P10 --> P11
 ```
 
 | Step | Status | Simple Explanation (What Happens Here) |
@@ -188,9 +198,9 @@ graph TD
 | **7. Tuning & Model Selection** | ✅ Done | Compare Linear, Ridge, and tuned XGBoost (3-fold `RandomizedSearchCV`). Keep **Linear Regression** for young (`2.14%` extreme errors) and **XGBoost** for older (`0.32%`). |
 | **8. Packaging Model Artifacts** | ✅ Done | Save both trained models and their scalers into `artifacts/*.joblib` so they can be reused without re-training. |
 | **9. Serving (Streamlit App)** | ✅ Done | `main.py` and `prediction_helper.py` turn the saved models into an interactive web app that routes `Age <= 25` to the young model and `Age > 25` to the older model. |
-| **10. Leak-Free Pipeline** | 🔜 Next | Wrap cleaning, outlier caps, risk-score normalization, and scaling inside a **leak-free `sklearn.Pipeline`** fit *only* on training data; remove dummy columns (`income_level` in scaler, `Genetical_Risk = 0` in rest); log **RMSE, MAE, and MAPE** for every model. |
-| **11. Automated Tests & CI** | 🔜 Next | Add `pytest` unit tests for `prediction_helper.py` and run checks automatically with GitHub Actions. |
-| **12. Cloud Deploy & Monitoring** | 🔜 Next | Deploy on Streamlit Community Cloud (or Docker), track if real-world inputs drift over time, and retrain when prediction error starts creeping up. |
+| **10. Cloud Deployment** | ✅ Done | Deployed live on Streamlit Community Cloud: [Open Live App](https://healthcare-premium-prediction-t5vyje9seytrbaul74oybr.streamlit.app/). |
+| **11. Leak-Free Pipeline** | 🔜 Next | Wrap cleaning, outlier caps, risk-score normalization, and scaling inside a **leak-free `sklearn.Pipeline`** fit *only* on training data; remove dummy columns (`income_level` in scaler, `Genetical_Risk = 0` in rest); log full **RMSE, MAE, and MAPE** across all splits. |
+| **12. Tests, CI & Monitoring** | 🔜 Next | Add `pytest` unit tests for `prediction_helper.py`, automate checks with GitHub Actions, track input drift over time, and retrain when prediction error climbs. |
 
 ---
 
