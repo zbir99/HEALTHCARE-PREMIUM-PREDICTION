@@ -2,10 +2,7 @@
 # UI redesign inspired by dark gold roadmap style
 
 import streamlit as st
-from prediction_helper import predict, calculate_normalized_risk
-
-# Approximate FX rate used ONLY for display conversion (model stays in original INR/lakhs scale)
-INR_PER_USD = 84.0
+from prediction_helper import predict, calculate_normalized_risk, get_model_info
 
 # ------------------------------------------------------------------
 # Page Config
@@ -263,48 +260,35 @@ st.markdown(
         border-left: 4px solid #F5C518;
         border-radius: 10px;
         padding: 0.65rem 0.9rem;
-        margin: 0.35rem 0 0.85rem 0;
-        font-size: 0.86rem;
+        margin: 0.25rem 0 0.9rem 0;
+        font-size: 0.85rem;
         color: #DCDCE2;
     }
     .route-badge {
         background: rgba(245, 197, 24, 0.14);
         color: #F5C518;
         border: 1px solid rgba(245, 197, 24, 0.45);
-        padding: 0.18rem 0.6rem;
+        padding: 0.18rem 0.65rem;
         border-radius: 999px;
         font-weight: 700;
         font-size: 0.78rem;
     }
 
-    /* Primary Predict button */
-    div.stButton > button {
-        width: 100%;
-        background: linear-gradient(90deg, #F5C518 0%, #FFD84D 100%);
-        color: #0B0B0C;
-        border: none;
-        border-radius: 12px;
-        padding: 0.78rem 1.25rem;
-        font-size: 1rem;
-        font-weight: 800;
-        letter-spacing: 0.01em;
-        box-shadow: 0 0 22px rgba(245, 197, 24, 0.3);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    div.stButton > button:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 0 30px rgba(245, 197, 24, 0.55);
-        color: #0B0B0C;
-    }
-
     /* Result card */
     .result-card {
-        margin-top: 0.85rem;
+        margin-top: 0.25rem;
         padding: 1.35rem 1.4rem;
         border-radius: 16px;
         background: linear-gradient(135deg, #19160A 0%, #141416 65%);
         border: 1px solid rgba(245, 197, 24, 0.6);
         box-shadow: 0 0 30px rgba(245, 197, 24, 0.14);
+    }
+    .result-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
     }
     .result-label {
         font-size: 0.78rem;
@@ -313,12 +297,58 @@ st.markdown(
         color: #F5C518;
         font-weight: 700;
     }
+    .live-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #4ADE80;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .live-dot::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4ADE80;
+        box-shadow: 0 0 8px #4ADE80;
+    }
+    .result-price-row {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 0.25rem 0 0.85rem 0;
+    }
     .result-price {
         font-size: 2.55rem;
         font-weight: 800;
         color: #FFFFFF;
-        margin: 0.2rem 0 0.75rem 0;
         line-height: 1.1;
+    }
+    .result-unit {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #9E9EA8;
+    }
+    .delta-chip {
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid #2E2E36;
+    }
+    .delta-up {
+        color: #FF8792;
+        background: rgba(230, 57, 70, 0.14);
+        border-color: rgba(230, 57, 70, 0.45);
+    }
+    .delta-down {
+        color: #4ADE80;
+        background: rgba(74, 222, 128, 0.12);
+        border-color: rgba(74, 222, 128, 0.4);
     }
     .result-grid {
         display: grid;
@@ -355,14 +385,55 @@ st.markdown(
         border-radius: 999px;
         background: linear-gradient(90deg, #F5C518 0%, #E63946 100%);
     }
+
+    /* Plan comparison cards */
+    .tier-label {
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #B4B4BE;
+        font-weight: 700;
+        margin: 0.85rem 0 0.45rem 0;
+    }
+    .tier-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+    }
+    .tier-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #2C2C33;
+        border-radius: 10px;
+        padding: 0.55rem 0.75rem;
+        text-align: center;
+    }
+    .tier-box.active {
+        background: rgba(245, 197, 24, 0.1);
+        border-color: #F5C518;
+    }
+    .tier-name {
+        font-size: 0.76rem;
+        color: #B4B4BE;
+        font-weight: 600;
+    }
+    .tier-box.active .tier-name {
+        color: #F5C518;
+    }
+    .tier-price {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        margin-top: 0.1rem;
+    }
+
     .result-note {
         margin-top: 0.85rem;
-        font-size: 0.77rem;
+        font-size: 0.76rem;
         color: #9E9EA8;
     }
 
     @media (max-width: 640px) {
-        .result-grid { grid-template-columns: 1fr; }
+        .result-grid, .tier-grid { grid-template-columns: 1fr; }
         .result-price { font-size: 2rem; }
     }
 
@@ -402,13 +473,13 @@ st.markdown(
         <svg class="hero-underline" viewBox="0 0 320 18" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M4 12 C 85 4, 210 3, 316 11" stroke="#F5C518" stroke-width="6" stroke-linecap="round"/>
         </svg>
-        <p class="hero-sub">From profile inputs to an accurate yearly premium estimate in seconds</p>
+        <p class="hero-sub">Change any input below and watch the estimate update live in seconds</p>
         <div class="hero-pill">
             <span>2 ML Models</span>
             <span>•</span>
             <span>Age-Smart Routing</span>
             <span>•</span>
-            <span>Instant Estimate</span>
+            <span>Live Estimate</span>
         </div>
     </div>
     """,
@@ -441,8 +512,8 @@ st.markdown(
             </div>
             <div class="rm-step">
                 <div class="rm-node">04</div>
-                <div class="rm-title">Get Estimate</div>
-                <div class="rm-desc">Click Predict to see price and active model</div>
+                <div class="rm-title">Live Estimate</div>
+                <div class="rm-desc">Price, risk score and plan tiers update instantly</div>
             </div>
         </div>
     </div>
@@ -450,16 +521,23 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.expander("Need help with the fields? Open quick explanations"):
+with st.expander("Quick explanations & currency setting"):
     st.markdown(
         """
-        - **Age:** Automatically picks the best model. Age **25 or younger** routes to **Linear Regression** (using Genetic Risk). Age **over 25** routes to **Tuned XGBoost**.
-        - **Annual Income (USD):** Your yearly income in US dollars. The app automatically converts it to the model's original scale (INR lakhs) before predicting, then converts the estimate back to USD (~₹84 = $1 USD).
-        - **Genetical Risk (0 to 5):** Family or inherited health risk score. `0` means very low risk; `5` means high risk. This matters most for **age 25 and under**.
-        - **Insurance Plan:** Coverage tier. `Bronze` is basic, `Silver` is balanced, and `Gold` gives the widest coverage (highest cost).
-        - **Medical History:** Past health conditions. The app converts this into a simple **0% to 100% risk score** behind the scenes.
-        - **Note:** No personal data is stored. All predictions run purely in memory from the trained models.
+        - **Age:** Automatically switches between the two loaded ML models (`Age <= 25` vs `Age > 25`).
+        - **Annual Income (USD):** Converted internally into the model's original training scale (INR lakhs) before predicting, then converted back to USD for display.
+        - **Genetical Risk (0 to 5):** Family or inherited health risk score (`0` = low, `5` = high). Matters most for **age 25 and under**.
+        - **Medical History:** Converted dynamically into a **0% to 100% risk score**.
+        - **No data saved:** All predictions run purely in memory.
         """
+    )
+    inr_per_usd = st.number_input(
+        "Exchange rate (INR per $1 USD)",
+        min_value=1.0,
+        max_value=500.0,
+        step=0.5,
+        value=84.0,
+        help="Adjust this rate anytime to change how USD amounts convert to/from the model's original INR scale.",
     )
 
 # ------------------------------------------------------------------
@@ -496,7 +574,7 @@ with st.container(border=True):
             <div class="step-num">01</div>
             <div>
                 <p class="step-title">Personal & Location</p>
-                <p class="step-sub">Basic demographic info (Age determines which ML model is used)</p>
+                <p class="step-sub">Basic demographic info (Age determines which ML model runs)</p>
             </div>
         </div>
         """,
@@ -547,7 +625,7 @@ with st.container(border=True):
             max_value=230000,
             step=1000,
             value=12000,
-            help="Converted internally to INR lakhs (approx. ₹84 = $1 USD) to match the trained model.",
+            help="Converted internally to INR lakhs using the exchange rate in the guide above.",
         )
         employment_status = st.selectbox(
             "Employment Status",
@@ -608,14 +686,60 @@ with st.container(border=True):
 st.markdown('<div class="road-connector"><div class="road-connector-line"></div></div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------
-# Step 04: Model Route & Prediction
+# Step 04: Live Model Info, Real-Time Prediction & Plan Comparison
 # ------------------------------------------------------------------
-is_young = age <= 25
-active_model_label = "Linear Regression (Young Segment)" if is_young else "Tuned XGBoost (Adult Segment)"
+model_info = get_model_info(age)
+income_lakhs = (income_usd * inr_per_usd) / 100_000
+
+base_input = {
+    "Age": age,
+    "Number of Dependants": number_of_dependants,
+    "Income in Lakhs": income_lakhs,
+    "Genetical Risk": genetical_risk,
+    "Insurance Plan": insurance_plan,
+    "Employment Status": employment_status,
+    "Gender": gender,
+    "Marital Status": marital_status,
+    "BMI Category": bmi_category,
+    "Smoking Status": smoking_status,
+    "Region": region,
+    "Medical History": medical_history,
+}
+
+# Run live predictions across all 3 tiers for the exact current profile
+tier_inr = {
+    plan: predict({**base_input, "Insurance Plan": plan})
+    for plan in categorical_options["Insurance Plan"]
+}
+tier_usd = {plan: round(val / inr_per_usd) for plan, val in tier_inr.items()}
+
+prediction_inr = tier_inr[insurance_plan]
+prediction_usd = tier_usd[insurance_plan]
+monthly_usd = round(prediction_usd / 12)
+risk_pct = round(calculate_normalized_risk(medical_history) * 100)
+risk_tier = "Low" if risk_pct == 0 else ("Moderate" if risk_pct <= 45 else "High")
+
+# Track change from the previous live quote
+delta_html = ""
+prev_usd = st.session_state.get("last_prediction_usd")
+if prev_usd is not None and prev_usd != prediction_usd:
+    diff = prediction_usd - prev_usd
+    cls = "delta-up" if diff > 0 else "delta-down"
+    sign = "+" if diff > 0 else "-"
+    delta_html = f'<span class="delta-chip {cls}">{sign}${abs(diff):,} vs previous</span>'
+st.session_state["last_prediction_usd"] = prediction_usd
+
+tier_cards_html = "".join(
+    f'<div class="tier-box {"active" if plan == insurance_plan else ""}">'
+    f'<div class="tier-name">{plan}{" (Selected)" if plan == insurance_plan else ""}</div>'
+    f'<div class="tier-price">${tier_usd[plan]:,} / yr</div>'
+    f'</div>'
+    for plan in categorical_options["Insurance Plan"]
+)
+
 route_reason = (
-    "Age is 25 or under, so the app routes this profile to the young-adult linear model with Genetic Risk."
-    if is_young
-    else "Age is over 25, so the app routes this profile to the tuned XGBoost model."
+    f"Loaded <strong>{model_info['estimator_class']}</strong> ({model_info['feature_count']} features) "
+    f"for <strong>{model_info['segment']}</strong>."
 )
 
 with st.container(border=True):
@@ -624,8 +748,8 @@ with st.container(border=True):
         <div class="step-header">
             <div class="step-num">04</div>
             <div>
-                <p class="step-title">Get Your Estimate</p>
-                <p class="step-sub">Automatic age-based model routing + instant breakdown</p>
+                <p class="step-title">Live Estimate</p>
+                <p class="step-sub">Updates automatically whenever you change any input above</p>
             </div>
         </div>
         """,
@@ -635,68 +759,49 @@ with st.container(border=True):
         f"""
         <div class="route-pill">
             <span>{route_reason}</span>
-            <span class="route-badge">{active_model_label}</span>
+            <span class="route-badge">{model_info['friendly_name']}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
-
-    predict_clicked = st.button("Predict Annual Premium")
-
-    if predict_clicked:
-        # Convert USD input -> INR lakhs so the trained models receive their exact expected scale
-        income_lakhs = (income_usd * INR_PER_USD) / 100_000
-
-        input_dict = {
-            "Age": age,
-            "Number of Dependants": number_of_dependants,
-            "Income in Lakhs": income_lakhs,
-            "Genetical Risk": genetical_risk,
-            "Insurance Plan": insurance_plan,
-            "Employment Status": employment_status,
-            "Gender": gender,
-            "Marital Status": marital_status,
-            "BMI Category": bmi_category,
-            "Smoking Status": smoking_status,
-            "Region": region,
-            "Medical History": medical_history,
-        }
-        prediction_inr = predict(input_dict)
-        prediction_usd = round(prediction_inr / INR_PER_USD)
-        monthly_usd = round(prediction_usd / 12)
-        risk_pct = round(calculate_normalized_risk(medical_history) * 100)
-        risk_tier = "Low" if risk_pct == 0 else ("Moderate" if risk_pct <= 45 else "High")
-        short_model = "Linear Regression" if is_young else "Tuned XGBoost"
-
-        st.markdown(
-            f"""
-            <div class="result-card">
+    st.markdown(
+        f"""
+        <div class="result-card">
+            <div class="result-top">
                 <div class="result-label">Estimated Annual Health Insurance Cost</div>
-                <div class="result-price">${prediction_usd:,} <span style="font-size:1.1rem;font-weight:600;color:#9E9EA8;">/ yr</span></div>
-                <div class="result-grid">
-                    <div class="result-mini">
-                        <div class="result-mini-label">Approx. Monthly</div>
-                        <div class="result-mini-val">${monthly_usd:,} / mo</div>
-                    </div>
-                    <div class="result-mini">
-                        <div class="result-mini-label">Model Used</div>
-                        <div class="result-mini-val">{short_model}</div>
-                    </div>
-                    <div class="result-mini">
-                        <div class="result-mini-label">Medical Risk Score</div>
-                        <div class="result-mini-val">{risk_pct}% ({risk_tier})</div>
-                        <div class="risk-track">
-                            <div class="risk-fill" style="width: {max(risk_pct, 3)}%;"></div>
-                        </div>
-                    </div>
+                <div class="live-dot">Live</div>
+            </div>
+            <div class="result-price-row">
+                <span class="result-price">${prediction_usd:,}</span>
+                <span class="result-unit">/ yr</span>
+                {delta_html}
+            </div>
+            <div class="result-grid">
+                <div class="result-mini">
+                    <div class="result-mini-label">Approx. Monthly</div>
+                    <div class="result-mini-val">${monthly_usd:,} / mo</div>
                 </div>
-                <div class="result-note">
-                    Converted from the model's original INR estimate (₹{prediction_inr:,}/yr) using an approximate rate of ₹84 = $1 USD. Educational ML estimate only, not an official insurer quote. No inputs are saved.
+                <div class="result-mini">
+                    <div class="result-mini-label">Model Used</div>
+                    <div class="result-mini-val">{model_info['friendly_name']}</div>
+                </div>
+                <div class="result-mini">
+                    <div class="result-mini-label">Medical Risk Score</div>
+                    <div class="result-mini-val">{risk_pct}% ({risk_tier})</div>
+                    <div class="risk-track">
+                        <div class="risk-fill" style="width: {risk_pct}%;"></div>
+                    </div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            <div class="tier-label">Same Profile Across Plan Tiers</div>
+            <div class="tier-grid">{tier_cards_html}</div>
+            <div class="result-note">
+                Converted from the model's INR estimate (₹{prediction_inr:,}/yr) at ₹{inr_per_usd:g} = $1 USD. Educational ML estimate only, not an official insurer quote. No inputs are saved.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ------------------------------------------------------------------
 # Footer

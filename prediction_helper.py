@@ -113,6 +113,30 @@ def handle_scaling(age, df):
 
     return df
 
+def get_model_info(age):
+    """Return metadata inspected directly from the loaded estimator for the given age."""
+    if age <= 25:
+        model = model_young
+        segment = "Young Segment (Age <= 25)"
+    else:
+        model = model_rest
+        segment = "Adult Segment (Age > 25)"
+
+    estimator_name = type(model).__name__
+    friendly_name = (
+        "Linear Regression" if estimator_name == "LinearRegression" else f"Tuned {estimator_name}"
+    )
+    feature_count = len(getattr(model, "feature_names_in_", []))
+
+    return {
+        "segment": segment,
+        "estimator_class": estimator_name,
+        "friendly_name": friendly_name,
+        "feature_count": feature_count,
+        "is_young": age <= 25,
+    }
+
+
 def predict(input_dict):
     input_df = preprocess_input(input_dict)
 
